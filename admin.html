@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <title>لوحة التحكم</title>
+  <link rel="stylesheet" href="sty.css">
+  <style>
+    body { background:#fafafa; padding:20px; }
+    form { background:#fff; padding:20px; border-radius:10px; width:400px; margin:auto; }
+    input, textarea { width:100%; margin-bottom:10px; padding:10px; border:1px solid #ccc; border-radius:5px; }
+    button { background:#260040; color:#fff; border:none; padding:10px 20px; border-radius:5px; cursor:pointer; }
+    button:hover { background:#ff4fc4; }
+    .ad-list { max-width:600px; margin:30px auto; background:#fff; padding:20px; border-radius:10px; }
+    .ad-item { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+    .ad-item img { width:70px; border-radius:5px; }
+    .delete { background:red; color:white; border:none; padding:5px 10px; border-radius:5px; cursor:pointer; }
+  </style>
+</head>
+<body>
+  <h2 style="text-align:center;">لوحة تحكم الإعلانات</h2>
+
+  <form id="adForm">
+    <input type="text" id="title" placeholder="عنوان الإعلان" required>
+    <textarea id="desc" placeholder="وصف الإعلان" required></textarea>
+    <input type="text" id="image" placeholder="رابط الصورة (مثلاً img/ad1.jpg)" required>
+    <input type="text" id="link" placeholder="رابط الزر (مثلاً #)" required>
+    <button type="submit">إضافة الإعلان</button>
+  </form>
+
+  <div class="ad-list" id="adList"></div>
+
+<script>
+function loadAds() {
+  fetch('ads.json')
+    .then(res => res.json())
+    .then(data => {
+      const list = document.getElementById('adList');
+      list.innerHTML = data.map((ad, i) => `
+        <div class="ad-item">
+          <img src="${ad.image}">
+          <span>${ad.title}</span>
+          <button class="delete" onclick="deleteAd(${i})">حذف</button>
+        </div>
+      `).join('');
+    });
+}
+
+document.getElementById('adForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const newAd = {
+    title: title.value,
+    desc: desc.value,
+    image: image.value,
+    link: link.value
+  };
+  fetch('save_ad.php', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify(newAd)
+  }).then(() => {
+    alert('تمت إضافة الإعلان بنجاح ✅');
+    e.target.reset();
+    loadAds();
+  });
+});
+
+function deleteAd(index) {
+  fetch('save_ad.php?delete=' + index)
+    .then(() => {
+      alert('تم حذف الإعلان ❌');
+      loadAds();
+    });
+}
+
+loadAds();
+</script>
+</body>
+</html>
